@@ -7,9 +7,12 @@
     hallDark: false,
     filters: {
       showroom: "all",
-      gallery: "all"
+      "home-decor": "all"
     }
   };
+
+  let modalPiece = null;
+  let modalImageIndex = 0;
 
   const UI_TEXT = {
     it: {
@@ -27,10 +30,10 @@
       showroomTitle: "Showroom",
       showroomDesc: "Borse, cucito e capi artigianali realizzati in piccole serie o pezzi unici.",
       galleryEyebrow: "Decor, Murales & Arte",
-      galleryTitle: "Art Gallery",
-      galleryDesc: "Oggetti per la casa, murales, creazioni artigianali e tele esposte.",
-      hallEyebrow: "Quadri & Tele",
-      hallTitle: "Exhibition Hall",
+      galleryTitle: "Home Decor & Gallery",
+      galleryDesc: "Creazioni per la casa, bambole artigianali e oggetti fatti a mano.",
+      hallEyebrow: "Quadri, Iuta & Tele",
+      hallTitle: "Art Gallery & Exhibition Hall",
       hallDesc: "Passa dalla parete chiara a quella nera per osservare i dipinti con diversa luce.",
       wallToggleToDark: "Parete Nera",
       wallToggleToLight: "Parete Chiara",
@@ -44,12 +47,16 @@
       igShort: "Chiedi su IG",
       inquirePiece: "Chiedi info su Instagram",
       filterAll: "Tutti",
+      viewPrefix: "Vista",
       categories: {
+        coffa: "Coffe",
+        doll: "Bambole",
+        painting: "Dipinti",
+        "textile-art": "Opere su Iuta",
         bags: "Borse",
         apparel: "Abbigliamento",
         decor: "Home Decor",
-        murals: "Murales",
-        painting: "Dipinti"
+        murals: "Murales"
       }
     },
     en: {
@@ -67,10 +74,10 @@
       showroomTitle: "Showroom",
       showroomDesc: "Bags, sewn pieces, and garments crafted in small runs or one-off editions.",
       galleryEyebrow: "Decor, Murals & Craft",
-      galleryTitle: "Art Gallery",
-      galleryDesc: "Home decor, murals, handcrafted pieces, and paintings on view.",
-      hallEyebrow: "Paintings & Canvases",
-      hallTitle: "Exhibition Hall",
+      galleryTitle: "Home Decor & Gallery",
+      galleryDesc: "Home creations, handmade dolls, and crafted pieces.",
+      hallEyebrow: "Paintings, Jute & Canvases",
+      hallTitle: "Art Gallery & Exhibition Hall",
       hallDesc: "Switch between the light wall and black wall to see how each painting reads.",
       wallToggleToDark: "Black Wall",
       wallToggleToLight: "Light Wall",
@@ -84,12 +91,16 @@
       igShort: "Ask on IG",
       inquirePiece: "Inquire on Instagram",
       filterAll: "All",
+      viewPrefix: "View",
       categories: {
+        coffa: "Coffa Bags",
+        doll: "Dolls",
+        painting: "Paintings",
+        "textile-art": "Jute Works",
         bags: "Bags",
         apparel: "Apparel",
         decor: "Home Decor",
-        murals: "Murals",
-        painting: "Paintings"
+        murals: "Murals"
       }
     }
   };
@@ -102,14 +113,28 @@
     return (UI_TEXT[state.lang].categories && UI_TEXT[state.lang].categories[cat]) || cat;
   }
 
+  function getPieceImages(piece) {
+    if (Array.isArray(piece.images) && piece.images.length > 0) {
+      return piece.images.filter(Boolean);
+    }
+    const list = [];
+    if (piece.image) list.push(piece.image);
+    if (piece.imageLight && !list.includes(piece.imageLight)) list.push(piece.imageLight);
+    if (piece.imageDark && !list.includes(piece.imageDark)) list.push(piece.imageDark);
+    if (piece.imageAlt && !list.includes(piece.imageAlt)) list.push(piece.imageAlt);
+    if (piece.imageDetail && !list.includes(piece.imageDetail)) list.push(piece.imageDetail);
+    return list;
+  }
+
   function getPieceImage(piece) {
-    if (piece.category === "painting") {
+    if (piece.imageLight || piece.imageDark) {
       if (state.hallDark) {
         return piece.imageDark || piece.imageLight || piece.image || "";
       }
       return piece.imageLight || piece.imageDark || piece.image || "";
     }
-    return piece.image || piece.imageLight || piece.imageDark || "";
+    const imgs = getPieceImages(piece);
+    return imgs[0] || "";
   }
 
   function applyStaticTranslations() {
@@ -129,11 +154,18 @@
     });
   }
 
+  function getFilterContainer(groupName) {
+    return (
+      document.querySelector(`[data-filter-group="${groupName}"]`) ||
+      (groupName === "home-decor" ? document.querySelector('[data-filter-group="gallery"]') : null)
+    );
+  }
+
   function renderFilters(groupName, availableCategories) {
-    const container = document.querySelector(`[data-filter-group="${groupName}"]`);
+    const container = getFilterContainer(groupName);
     if (!container) return;
 
-    const current = state.filters[groupName];
+    const current = state.filters[groupName] || "all";
     const cats = ["all", ...availableCategories];
 
     container.innerHTML = "";
@@ -210,9 +242,12 @@
 
     const activePieces = pieces.filter((p) => p.active !== false);
 
-    // Showroom
+    // 1. Showroom (assets/images/pieces/showroom/)
     const showroomAll = activePieces.filter((p) => p.section === "showroom");
-    const showroomCats = [...new Set(showroomAll.map((p) => p.category))];
+    const showroomCats = [...new Set(showroomAll.map((p) => p.category).filter(Boolean))];
+    if (!showroomCats.includes(state.filters.showroom)) {
+      state.filters.showroom = "all";
+    }
     renderFilters("showroom", showroomCats);
 
     const showroomFiltered =
@@ -221,59 +256,120 @@
         : showroomAll.filter((p) => p.category === state.filters.showroom);
 
     const showroomGrid = document.getElementById("showroom-grid");
-    showroomGrid.innerHTML = "";
-    showroomFiltered.forEach((piece) => showroomGrid.appendChild(createCard(piece)));
+    if (showroomGrid) {
+      showroomGrid.innerHTML = "";
+      showroomFiltered.forEach((piece) => showroomGrid.appendChild(createCard(piece)));
+    }
 
-    // Art Gallery (non-painting items) + Exhibition Hall (paintings)
-    const galleryNonPaintings = activePieces.filter(
-      (p) => p.section === "gallery" && p.category !== "painting"
-    );
-    const galleryCats = [...new Set(galleryNonPaintings.map((p) => p.category))];
-    renderFilters("gallery", galleryCats);
+    // 2. Home Decor (assets/images/pieces/home-decor/)
+    const decorAll = activePieces.filter((p) => p.section === "home-decor");
+    const decorCats = [...new Set(decorAll.map((p) => p.category).filter(Boolean))];
+    if (!decorCats.includes(state.filters["home-decor"])) {
+      state.filters["home-decor"] = "all";
+    }
+    renderFilters("home-decor", decorCats);
 
-    const galleryFiltered =
-      state.filters.gallery === "all"
-        ? galleryNonPaintings
-        : galleryNonPaintings.filter((p) => p.category === state.filters.gallery);
+    const decorFiltered =
+      state.filters["home-decor"] === "all"
+        ? decorAll
+        : decorAll.filter((p) => p.category === state.filters["home-decor"]);
 
     const galleryGrid = document.getElementById("gallery-grid");
-    galleryGrid.innerHTML = "";
-    galleryFiltered.forEach((piece) => galleryGrid.appendChild(createCard(piece)));
+    if (galleryGrid) {
+      galleryGrid.innerHTML = "";
+      decorFiltered.forEach((piece) => galleryGrid.appendChild(createCard(piece)));
+    }
 
-    // Exhibition Hall
+    // 3. Art Gallery / Exhibition Hall (assets/images/pieces/art-gallery/)
     const hallEl = document.getElementById("exhibition-hall");
-    hallEl.classList.toggle("hall--dark", state.hallDark);
-    hallEl.classList.toggle("hall--light", !state.hallDark);
+    if (hallEl) {
+      hallEl.classList.toggle("hall--dark", state.hallDark);
+      hallEl.classList.toggle("hall--light", !state.hallDark);
+    }
 
     const toggleBtn = document.getElementById("wall-mode-toggle");
-    toggleBtn.setAttribute("aria-pressed", String(state.hallDark));
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-pressed", String(state.hallDark));
+    }
 
-    const paintings = activePieces.filter(
-      (p) => p.section === "gallery" && p.category === "painting"
-    );
+    const artGalleryPieces = activePieces.filter((p) => p.section === "art-gallery");
     const hallGrid = document.getElementById("hall-grid");
-    hallGrid.innerHTML = "";
-    paintings.forEach((piece) => hallGrid.appendChild(createCard(piece)));
+    if (hallGrid) {
+      hallGrid.innerHTML = "";
+      artGalleryPieces.forEach((piece) => hallGrid.appendChild(createCard(piece)));
+    }
+
+    if (modalPiece && !document.getElementById("piece-modal").hidden) {
+      updateModalImage();
+    }
+  }
+
+  function renderModalVariants(piece, imgs) {
+    const modal = document.getElementById("piece-modal");
+    let switcher = modal.querySelector(".modal-variants");
+    if (imgs.length <= 1) {
+      if (switcher) switcher.remove();
+      return;
+    }
+
+    if (!switcher) {
+      switcher = document.createElement("div");
+      switcher.className = "modal-variants";
+      const modalImg = document.getElementById("modal-image");
+      modalImg.insertAdjacentElement("afterend", switcher);
+    }
+
+    switcher.innerHTML = "";
+    imgs.forEach((_, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-btn" + (idx === modalImageIndex ? " is-active" : "");
+      btn.textContent = `${t("viewPrefix")} ${idx + 1}`;
+      btn.addEventListener("click", () => {
+        modalImageIndex = idx;
+        updateModalImage();
+      });
+      switcher.appendChild(btn);
+    });
+  }
+
+  function updateModalImage() {
+    if (!modalPiece) return;
+    const titleText = (modalPiece.title && (modalPiece.title[state.lang] || modalPiece.title.it)) || "";
+    const imgs = getPieceImages(modalPiece);
+    const activeSrc =
+      imgs[modalImageIndex] !== undefined ? imgs[modalImageIndex] : getPieceImage(modalPiece);
+
+    const imgEl = document.getElementById("modal-image");
+    imgEl.src = activeSrc;
+    imgEl.alt = titleText;
+    renderModalVariants(modalPiece, imgs);
   }
 
   function openModal(piece) {
+    modalPiece = piece;
+    const imgs = getPieceImages(piece);
+    const preferredSrc = getPieceImage(piece);
+    const foundIndex = imgs.indexOf(preferredSrc);
+    modalImageIndex = foundIndex >= 0 ? foundIndex : 0;
+
     const modal = document.getElementById("piece-modal");
     const titleText = (piece.title && (piece.title[state.lang] || piece.title.it)) || "";
     const summaryText = (piece.summary && (piece.summary[state.lang] || piece.summary.it)) || "";
     const metaText = (piece.meta && (piece.meta[state.lang] || piece.meta.it)) || "";
 
-    document.getElementById("modal-image").src = getPieceImage(piece);
-    document.getElementById("modal-image").alt = titleText;
     document.getElementById("modal-category").textContent = categoryLabel(piece.category);
     document.getElementById("modal-title").textContent = titleText;
     document.getElementById("modal-desc").textContent = summaryText;
     document.getElementById("modal-meta").textContent = metaText;
     document.getElementById("modal-ig-link").textContent = t("inquirePiece");
 
+    updateModalImage();
     modal.hidden = false;
   }
 
   function closeModal() {
+    modalPiece = null;
     document.getElementById("piece-modal").hidden = true;
   }
 

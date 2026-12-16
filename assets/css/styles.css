@@ -1,1 +1,187 @@
+:root {
+  /* Brand Palette */
+  --color-teal-deep: #11676a;
+  --color-teal-bright: #0f9ea3;
+  --color-white: #ffffff;
 
+  /* Supporting Neutrals & Soft Accents */
+  --color-surface-soft: #f4f8f8;
+  --color-border: #d8e6e6;
+  --color-ink: #132627;
+  --color-ink-muted: #4b6364;
+  --color-hall-dark-bg: #101415;
+  --color-hall-dark-surface: #1a2122;
+  --color-hall-dark-border: #2c383a;
+  --color-hall-dark-ink: #f5f9f9;
+  --color-hall-dark-muted: #b6c7c8;
+
+  /* Typography */
+  --font-logo: "Handsome", "Brush Script MT", cursive;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Layout & Radius */
+  --container-max: 1140px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+}
+
+@font-face {
+  font-family: "Handsome";
+  src: url("../fonts/handsomeregular.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-white);
+  line-height: 1.6;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+}
+
+.brand-link {
+  text-decoration: none;
+  color: var(--color-teal-deep);
+}
+
+.brand-wordmark {
+  font-family: var(--font-logo);
+  font-size: 1.85rem;
+  line-height: 1;
+}
+
+.main-nav {
+  display: flex;
+  gap: 24px;
+}
+
+.main-nav a {
+  text-decoration: none;
+  color: var(--color-ink);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.main-nav a:hover {
+  color: var(--color-teal-bright);
+}
+
+.lang-toggle {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+  background-color: var(--color-surface-soft);
+}
+
+.lang-btn {
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.lang-btn.is-active {
+  background-color: var(--color-teal-deep);
+  color: var(--color-white);
+}
+
+/* Hero Section */
+.hero {
+  background-color: var(--color-teal-deep);
+  color: var(--color-white);
+  padding: 96px 0;
+  text-align: center;
+}
+
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 32px;
+}
+
+.hero-brush {
+  position: absolute;
+  width: min(420px, 78vw);
+  max-height: 220px;
+  object-fit: contain;
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-logo {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--font-logo);
+  font-size: clamp(3.4rem, 9vw, 6.2rem);
+  font-weight: normal;
+  line-height: 1.05;
+  color: var(--color-white);
+}
+
+.hero-subtitle {
+  max-width: 540px;
+  margin: 20px 0 32px;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.hero

@@ -1,12 +1,185 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My GitHub Pages Site</title>
+  <title>Le Cose di Mati</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
-  <h1>Hello from GitHub Pages!</h1>
-  <p>Built with HTML and hosted on GitHub.</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" aria-label="Le Cose di Mati">
+        <span class="brand-wordmark">Le Cose di Mati</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#showroom" data-i18n="navShowroom">Showroom</a>
+        <a href="#gallery" data-i18n="navGallery">Art Gallery</a>
+        <a href="#inquiry" data-i18n="navInquiry">Inquire</a>
+      </nav>
+
+      <div class="lang-toggle" role="group" aria-label="Language selector">
+        <button type="button" class="lang-btn is-active" data-lang="it">IT</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Deep Teal Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-mark">
+          <img
+            src="assets/images/brand/logo-brush.png"
+            alt=""
+            class="hero-brush"
+            aria-hidden="true"
+          />
+          <h1 class="hero-logo">Le Cose di Mati</h1>
+        </div>
+        <p class="hero-subtitle" data-i18n="heroSubtitle">
+          Atelier artigianale tra moda, pittura, murales e oggetti fatti a mano.
+        </p>
+        <div class="hero-actions">
+          <a href="#showroom" class="btn btn-light" data-i18n="ctaShowroom">Esplora lo Showroom</a>
+          <a href="#gallery" class="btn btn-outline-light" data-i18n="ctaGallery">Visita la Gallery</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Crisp White Project Intro -->
+    <section class="intro-section">
+      <div class="container intro-inner">
+        <p class="eyebrow" data-i18n="introEyebrow">Il Progetto</p>
+        <h2 class="section-heading" data-i18n="introTitle">
+          Pezzi unici nati dalle mani, senza vendita diretta.
+        </h2>
+        <p class="intro-text" data-i18n="introBody">
+          Questo spazio raccoglie cio che creo in laboratorio: capi e borse nello Showroom, e opere pittoriche, murales e creazioni per la casa nella Art Gallery. Ogni pezzo e pensato per essere osservato, raccontato e richiesto su misura scrivendo su Instagram.
+        </p>
+      </div>
+    </section>
+
+    <!-- Showroom: Fashion & Apparel -->
+    <section id="showroom" class="catalog-section showroom-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow" data-i18n="showroomEyebrow">Moda &amp; Accessori</p>
+            <h2 class="section-heading" data-i18n="showroomTitle">Showroom</h2>
+            <p class="section-desc" data-i18n="showroomDesc">
+              Borse, cucito e capi artigianali realizzati in piccole serie o pezzi unici.
+            </p>
+          </div>
+          <div class="filter-bar" data-filter-group="showroom"></div>
+        </div>
+        <div id="showroom-grid" class="piece-grid"></div>
+      </div>
+    </section>
+
+    <!-- Art Gallery: Home Decor, Murals, Crafts + Exhibition Hall (Paintings) -->
+    <section id="gallery" class="catalog-section gallery-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow" data-i18n="galleryEyebrow">Decor, Murales &amp; Arte</p>
+            <h2 class="section-heading" data-i18n="galleryTitle">Art Gallery</h2>
+            <p class="section-desc" data-i18n="galleryDesc">
+              Oggetti per la casa, murales, creazioni artigianali e tele esposte.
+            </p>
+          </div>
+          <div class="filter-bar" data-filter-group="gallery"></div>
+        </div>
+        <div id="gallery-grid" class="piece-grid"></div>
+
+        <!-- Dedicated Exhibition Hall for Paintings with Light/Dark Wall Toggle -->
+        <div id="exhibition-hall" class="exhibition-hall hall--light">
+          <div class="hall-header">
+            <div>
+              <p class="hall-eyebrow" data-i18n="hallEyebrow">Quadri &amp; Tele</p>
+              <h3 class="hall-title" data-i18n="hallTitle">Exhibition Hall</h3>
+              <p class="hall-desc" data-i18n="hallDesc">
+                Passa dalla parete chiara a quella nera per osservare i dipinti con diversa luce.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="wall-mode-toggle"
+              class="wall-toggle-btn"
+              aria-pressed="false"
+            >
+              <span data-i18n="wallToggleToDark">Parete Nera</span>
+            </button>
+          </div>
+          <div id="hall-grid" class="piece-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instagram Inquiry Hub -->
+    <section id="inquiry" class="inquiry-section">
+      <div class="container inquiry-inner">
+        <p class="eyebrow" data-i18n="inquiryEyebrow">Richieste &amp; Dietro le Quinte</p>
+        <h2 class="section-heading" data-i18n="inquiryTitle">Parliamo su Instagram</h2>
+        <p class="inquiry-text" data-i18n="inquiryBody">
+          Non c'e carrello ne acquisto diretto sul sito. Per informazioni, opere disponibili o lavori su commissione, scrivimi su @lecosedimati.lab dove condivido anche il dietro le quinte del laboratorio.
+        </p>
+        <a
+          href="https://www.instagram.com/lecosedimati.lab/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+          data-i18n="inquiryCta"
+        >
+          Visita @lecosedimati.lab su Instagram
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-logo">Le Cose di Mati</span>
+      <span data-i18n="footerNote">Atelier artigianale · @lecosedimati.lab</span>
+    </div>
+  </footer>
+
+  <!-- Piece Detail Modal -->
+  <div id="piece-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+      <div class="modal-media">
+        <img id="modal-image" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <span id="modal-category" class="modal-tag"></span>
+        <h3 id="modal-title" class="modal-title"></h3>
+        <p id="modal-desc" class="modal-desc"></p>
+        <p id="modal-meta" class="modal-meta"></p>
+        <a
+          id="modal-ig-link"
+          href="https://www.instagram.com/lecosedimati.lab/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+          data-i18n="inquirePiece"
+        >
+          Chiedi info su Instagram
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/pieces.js"></script>
+  <script src="assets/js/app.js"></script>
 </body>
 </html>
